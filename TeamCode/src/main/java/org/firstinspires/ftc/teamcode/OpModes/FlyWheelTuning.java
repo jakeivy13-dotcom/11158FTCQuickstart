@@ -16,19 +16,26 @@ public class FlyWheelTuning extends OpMode {
     public DcMotorEx flywheelMotor;
     public DcMotor intake;
 
-    public double highVelocity = 2400;
-    public double lowVelocity = 1200;
-    double curTargetVelocity = highVelocity;
-    boolean isCurTargetVelocityHigh = true;
+    public double highVelocity = 1080;
+    public double lowVelocity = 900;
+    public double intakePow = -.6;
+    public double intakePow2 = 0;
+    public double intakeTime = .2267;
+    public  double n = 0;
 
-    private double F = 11.7;
-    private double P = 0;
+
+
+    double curTargetVelocity = 0;
+    boolean isCurTargetVelocityHigh = false;
+
+    private double F = 18.9;
+    private double P = 8.5;
 
     double[] stepSizes = {100.0, 10.0, 1.0, 0.1, 0.0001};
     int stepIndex = 1;
 
 
-    PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, 0, F);
+    PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, .01, 0, F);
 
 
     @Override
@@ -47,7 +54,6 @@ public class FlyWheelTuning extends OpMode {
         flywheelMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
         telemetry.addLine("Init complete");
 
-
     }
 
     @Override
@@ -55,7 +61,7 @@ public class FlyWheelTuning extends OpMode {
         //get gamepad commands
         //set target velocity
 
-        if (gamepad1.yWasPressed()) {
+        if (gamepad1.yWasPressed() || gamepad2.yWasPressed()) {
             if (isCurTargetVelocityHigh) {
                 curTargetVelocity = lowVelocity;
                 isCurTargetVelocityHigh = false;
@@ -68,33 +74,29 @@ public class FlyWheelTuning extends OpMode {
         if (gamepad1.bWasPressed()) {
             stepIndex = (stepIndex + 1) % stepSizes.length;
         }
-        if (gamepad1.aWasPressed()) {
+        if (gamepad1.aWasPressed() || gamepad2.aWasPressed()) {
             curTargetVelocity = 0;
             isCurTargetVelocityHigh = false;
         }
 
         if (gamepad1.dpadLeftWasPressed()) {
             F -= stepSizes[stepIndex];
-            pidfCoefficients.f = F;
-            flywheelMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+            pidfChange();
         }
 
         if (gamepad1.dpadRightWasPressed()) {
             F += stepSizes[stepIndex];
-            pidfCoefficients.f = F;
-            flywheelMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+            pidfChange();
         }
 
         if (gamepad1.dpadUpWasPressed()) {
             P += stepSizes[stepIndex];
-            pidfCoefficients.p = P;
-            flywheelMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+            pidfChange();
         }
 
         if (gamepad1.dpadDownWasPressed()) {
             P -= stepSizes[stepIndex];
-            pidfCoefficients.p = P;
-            flywheelMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+            pidfChange();
         }
         if (gamepad1.leftBumperWasPressed()) {
             if (isCurTargetVelocityHigh) {
@@ -111,11 +113,33 @@ public class FlyWheelTuning extends OpMode {
             }
         }
 
-        intake.setPower(gamepad1.left_stick_y * 1);
-        flywheelMotor.setVelocity(curTargetVelocity);
+        if (gamepad2.dpadUpWasPressed()) {intakePow += stepSizes[stepIndex];}
+        if (gamepad2.dpadDownWasPressed()) {intakePow -= stepSizes[stepIndex];}
+
+
+        if (gamepad2.dpadRightWasPressed()) {intakeTime += stepSizes[stepIndex];}
+        if (gamepad2.dpadLeftWasPressed()) {intakeTime -= stepSizes[stepIndex];}
+
+            if (getRuntime() < intakeTime)
+            {intakePow2 = intakePow;}
+            else
+            {intakePow2 = 0;}
+            if (getRuntime() > intakeTime*2)
+            {resetRuntime();}
+
+            if(gamepad2.x)
+                intake.setPower(intakePow2 + gamepad2.left_stick_y);
+            else
+                intake.setPower(0);
 
         double curVelocity = flywheelMotor.getVelocity();
         double error = curTargetVelocity - curVelocity;
+        if (Math.abs(error)> 40 && curTargetVelocity != 0 && error < 200) {
+            F += error*.001;
+            pidfChange();
+        }
+        flywheelMotor.setVelocity(curTargetVelocity);
+
 
         //SO VELOCITY and RPM are different, the max velocity is apparently is 2,800.
         //Set telemetry
@@ -134,8 +158,21 @@ public class FlyWheelTuning extends OpMode {
         telemetry.addData("Tuning P", "%.4f (D-Pad U/D)", P);
         telemetry.addData("Tuning F", "%.4f (D-Pad L/R)", F);
         telemetry.addData("Step Size", "%.4f (B Button)", stepSizes[stepIndex]);
+        telemetry.addLine("-----------------");
+        telemetry.addLine("-----------------");
+        telemetry.addLine("Other Data");
+        telemetry.addData("flywheelMotor.getPIDFCoefficients",  flywheelMotor.getPIDFCoefficients(flywheelMotor.getMode()));
+
+        telemetry.addData("intakeTime Hold Gamepad2 X to shoot", intakeTime);
+
+
 
         telemetry.update();
+
+    }
+    public void pidfChange(){
+        PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, .01, 0, F);
+        flywheelMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
 
     }
 }

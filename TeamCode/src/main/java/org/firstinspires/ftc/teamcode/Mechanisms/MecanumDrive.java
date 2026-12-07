@@ -10,19 +10,21 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 public class MecanumDrive {
-    private DcMotor frontLeftMotor, backLeftMotor,frontRightMotor,backRightMotor, outtakeMotor, intakeMotor ;
-    private IMU imu;
-    private DcMotorEx encoder;
+    public DcMotor frontLeftMotor, backLeftMotor,frontRightMotor,backRightMotor, intakeMotor ;
+    public DcMotorEx outtakeMotor;
+    public IMU imu;
+    public DcMotorEx encoder;
 
-    private Servo servo;
+    public Servo servo;
 
-    private CRServo turretServo;
+    public CRServo turretServo;
     ElapsedTime runtime = new ElapsedTime();
 
 
@@ -33,14 +35,14 @@ public class MecanumDrive {
 
         //Connected to Port 3
         frontLeftMotor = hwMap.get(DcMotor.class,"FLmotor");
-        //Connected to Port 1
-        backLeftMotor = hwMap.get(DcMotor.class,"BLmotor");
         //Connected to Port 2
         frontRightMotor = hwMap.get(DcMotor.class,"FRmotor");
+        //Connected to Port 1
+        backLeftMotor = hwMap.get(DcMotor.class,"BLmotor"); // Deadwheel left
         //Connected to Port 0
         backRightMotor = hwMap.get(DcMotor.class,"BRmotor");
 
-        outtakeMotor = hwMap.get(DcMotor.class,"outtake");
+        outtakeMotor = hwMap.get(DcMotorEx.class,"outtake");
 
         intakeMotor = hwMap.get(DcMotor.class,"intake");
 
@@ -71,6 +73,9 @@ public class MecanumDrive {
                 RevHubOrientationOnRobot.UsbFacingDirection.RIGHT);
 
         imu.initialize(new IMU.Parameters(RevOrientation ));
+
+
+
 
     }
 
@@ -147,14 +152,15 @@ public class MecanumDrive {
                             "--- Other Motors and Servos ---\n" +
                             "Intake  (Port %d): Pwr=%.2f | Busy=%b \n" +
                             "Outtake (Port %d): Pwr=%.2f | Busy=%b \n" +
-                            "Servo   (Port %d): Pos=%.2f | \n",
+                            "Servo   (Port %d): Pos=%.2f | \n" +
+                    "%.2f",
                     frontLeftMotor.getPortNumber(), frontLeftMotor.getPower(), frontLeftMotor.getCurrentPosition(), frontLeftMotor.isBusy(),
                     backLeftMotor.getPortNumber(), backLeftMotor.getPower(), backLeftMotor.getCurrentPosition(), backLeftMotor.isBusy(),
                     frontRightMotor.getPortNumber(), frontRightMotor.getPower(), frontRightMotor.getCurrentPosition(), frontRightMotor.isBusy(),
                     backRightMotor.getPortNumber(), backRightMotor.getPower(), backRightMotor.getCurrentPosition(), backRightMotor.isBusy(),
                     intakeMotor.getPortNumber(), intakeMotor.getPower(), intakeMotor.isBusy(),
                     outtakeMotor.getPortNumber(), outtakeMotor.getPower(), outtakeMotor.isBusy(),
-                    servo.getPortNumber(), servo.getPosition()
+                    servo.getPortNumber(), servo.getPosition(), outtakeMotor.getVelocity()
             );
         } catch (Exception e) {
             return String.format("Error: %S", e );
