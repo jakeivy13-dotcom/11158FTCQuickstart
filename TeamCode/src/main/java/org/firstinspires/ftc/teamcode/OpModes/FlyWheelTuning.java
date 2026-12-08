@@ -134,10 +134,6 @@ public class FlyWheelTuning extends OpMode {
 
         double curVelocity = flywheelMotor.getVelocity();
         double error = curTargetVelocity - curVelocity;
-        if (Math.abs(error)> 40 && curTargetVelocity != 0 && error < 200) {
-            F += error*.001;
-            pidfChange();
-        }
         flywheelMotor.setVelocity(curTargetVelocity);
 
 
