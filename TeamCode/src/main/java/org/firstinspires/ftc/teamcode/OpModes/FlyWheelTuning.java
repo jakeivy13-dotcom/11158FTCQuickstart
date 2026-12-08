@@ -20,7 +20,7 @@ public class FlyWheelTuning extends OpMode {
     public double lowVelocity = 900;
     public double intakePow = -.6;
     public double intakePow2 = 0;
-    public double intakeTime = .2267;
+    public double intakeTime = .26;
     public  double n = 0;
 
 
@@ -28,10 +28,11 @@ public class FlyWheelTuning extends OpMode {
     double curTargetVelocity = 0;
     boolean isCurTargetVelocityHigh = false;
 
-    private double F = 18.9;
-    private double P = 8.5;
 
-    double[] stepSizes = {100.0, 10.0, 1.0, 0.1, 0.0001};
+    private double F = 16.9;
+    private double P = 10.5;
+
+    double[] stepSizes = {100.0, 10.0, 1.0, 0.1,0.01, 0.0001};
     int stepIndex = 1;
 
 
@@ -120,25 +121,37 @@ public class FlyWheelTuning extends OpMode {
         if (gamepad2.dpadRightWasPressed()) {intakeTime += stepSizes[stepIndex];}
         if (gamepad2.dpadLeftWasPressed()) {intakeTime -= stepSizes[stepIndex];}
 
-            if (getRuntime() < intakeTime)
-            {intakePow2 = intakePow;}
-            else
-            {intakePow2 = 0;}
-            if (getRuntime() > intakeTime*2)
-            {resetRuntime();}
 
-            if(gamepad2.x)
-                intake.setPower(intakePow2 + gamepad2.left_stick_y);
-            else
-                intake.setPower(0);
+        intake.setPower(0);
 
-        double curVelocity = flywheelMotor.getVelocity();
-        double error = curTargetVelocity - curVelocity;
-        if (Math.abs(error)> 40 && curTargetVelocity != 0 && error < 200) {
-            F += error*.001;
-            pidfChange();
+
+        if (gamepad2.x) {
+            if (getRuntime() < intakeTime) {
+                intakePow2 = intakePow;
+            } else {
+                intakePow2 = 0;
+            }
+            if (getRuntime() > intakeTime * 2) {
+                resetRuntime();
+            }
+
+
+            intake.setPower(gamepad2.left_stick_y + intakePow2);
+
         }
-        flywheelMotor.setVelocity(curTargetVelocity);
+            double curVelocity = flywheelMotor.getVelocity();
+            double error = curTargetVelocity - curVelocity;
+            flywheelMotor.setVelocity(curTargetVelocity);
+
+
+       /* if (gamepad2.x){
+            if ((error < 50) && (error > -50)){
+
+                intake.setPower(gamepad2.left_stick_y);
+
+            }
+            else {intake.setPower(0);}
+        }*/
 
 
         //SO VELOCITY and RPM are different, the max velocity is apparently is 2,800.

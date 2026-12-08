@@ -13,6 +13,17 @@ public class MecanumFieldOrientedOpMode extends OpMode {
     double forward,strafe,rotate;
 
 
+    public double intakePow = -.6;
+    public double intakePow2 = 0;
+    public double intakeTime = .26;
+
+    double curTargetVelocity = 0;
+    boolean isCurTargetVelocityHigh = false;
+
+    public double highVelocity = 1080;
+    public double lowVelocity = 900;
+
+
     @Override
     public void init() {
         drive.init(hardwareMap);
@@ -31,6 +42,32 @@ public class MecanumFieldOrientedOpMode extends OpMode {
         forward = (-gamepad1.left_stick_y);
 
         strafe = (gamepad1.right_stick_x);
+
+        if (gamepad2.x) {
+            if (getRuntime() < intakeTime) {
+                intakePow2 = intakePow;
+            } else {
+                intakePow2 = 0;
+            }
+            if (getRuntime() > intakeTime * 2) {
+                resetRuntime();
+            }
+        }
+
+        if (gamepad1.yWasPressed() || gamepad2.yWasPressed()) {
+            if (isCurTargetVelocityHigh) {
+                curTargetVelocity = lowVelocity;
+                isCurTargetVelocityHigh = false;
+            } else {
+                curTargetVelocity = highVelocity;
+                isCurTargetVelocityHigh = true;
+            }
+        }
+
+        if (gamepad1.aWasPressed() || gamepad2.aWasPressed()) {
+            curTargetVelocity = 0;
+            isCurTargetVelocityHigh = false;
+        }
 
 
 

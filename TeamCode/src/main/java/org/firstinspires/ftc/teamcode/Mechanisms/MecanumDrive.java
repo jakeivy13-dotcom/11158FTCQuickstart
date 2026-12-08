@@ -1,8 +1,6 @@
 
-        package org.firstinspires.ftc.teamcode.Mechanisms;
-
-
-
+package org.firstinspires.ftc.teamcode.Mechanisms;
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.gamepad2;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -16,7 +14,11 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
+
+
+
 public class MecanumDrive {
+
     public DcMotor frontLeftMotor, backLeftMotor,frontRightMotor,backRightMotor, intakeMotor ;
     public DcMotorEx outtakeMotor;
     public IMU imu;
@@ -25,13 +27,22 @@ public class MecanumDrive {
     public Servo servo;
 
     public CRServo turretServo;
+
+
     ElapsedTime runtime = new ElapsedTime();
 
+    private double F = 16.9;
+    private double P = 10.5;
+
+    double curTargetVelocity = 0;
 
 
-
+    PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, .01, 0, F);
 
     public void init(HardwareMap hwMap){
+
+
+
 
         //Connected to Port 3
         frontLeftMotor = hwMap.get(DcMotor.class,"FLmotor");
@@ -62,8 +73,11 @@ public class MecanumDrive {
         backLeftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         frontRightMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         backRightMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        outtakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        outtakeMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        outtakeMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+
 
 
         imu = hwMap.get(IMU.class,"Imu");
@@ -87,6 +101,7 @@ public class MecanumDrive {
             runtime.milliseconds();
         }
     }
+
 
     public void drive(double forward, double strafe, double rotate){
 
@@ -137,6 +152,8 @@ public class MecanumDrive {
     public void driveContServo(double power){
         turretServo.setPower(power);
     }
+
+
 
     public double getServoPos(){ return servo.getPosition(); }
 
