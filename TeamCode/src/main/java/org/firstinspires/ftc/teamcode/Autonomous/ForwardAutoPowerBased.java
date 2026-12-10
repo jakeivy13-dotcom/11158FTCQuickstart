@@ -81,39 +81,37 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
         stopWheelMotors();
 
     }
-    ///On Start, the Robot is at _ Degrees
-    public void rotateLeft(double degrees){
+    private double normalizeAngle(double angle) {
+        while (angle > 180) angle -= 360;
+        while (angle <= -180) angle += 360;
+        return angle;
+    }
+    private double getDegreeError(double target, double current) {
+        return normalizeAngle(target - current);
+    }
+    ///On Start, the Robot is at _ Degrees. For targetDegrees parameter, Maximum 180?°
+    public void rotateLeft(double targetDegrees){
         double heading = drive.getHeading();
-        //Normalize Heading
-        while (heading > 360)
-            heading -= 360;
-        while (heading < 0)
-            heading += 360;
-        degrees = degrees + heading;
 
-        while (heading > degrees ) {
+        while ( Math.abs(getDegreeError(targetDegrees,heading)) > 1.5) {
+            heading = drive.getHeading();
             drive.backLeftMotor.setPower(-0.5);
             drive.backRightMotor.setPower(0.5);
             drive.frontLeftMotor.setPower(-0.5);
             drive.frontRightMotor.setPower(0.5);
         }   stopWheelMotors();
     }
-    ///On Start, the Robot is at _ Degrees
-    public void rotateRight(double degrees){
+
+    ///On Start, the Robot is at _ Degrees. For targetDegrees parameter, Maximum 180?°
+    public void rotateRight(double targetDegrees){
         double heading = drive.getHeading();
-        //Normalize Heading
-        while (heading > 360)
-            heading -= 360;
-        while (heading < 0)
-            heading += 360;
-        degrees = heading - degrees;
 
-
-        while (heading < degrees ) {
-            drive.backLeftMotor.setPower(-0.5);
-            drive.backRightMotor.setPower(0.5);
-            drive.frontLeftMotor.setPower(-0.5);
-            drive.frontRightMotor.setPower(0.5);
+        while ( Math.abs(getDegreeError(targetDegrees,heading)) > 1.5) {
+            heading = drive.getHeading();
+            drive.backLeftMotor.setPower(0.5);
+            drive.backRightMotor.setPower(-0.5);
+            drive.frontLeftMotor.setPower(0.5);
+            drive.frontRightMotor.setPower(-0.5);
         }   stopWheelMotors();
     }
 

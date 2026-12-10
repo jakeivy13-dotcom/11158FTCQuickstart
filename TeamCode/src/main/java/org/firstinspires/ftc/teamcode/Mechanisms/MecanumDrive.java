@@ -158,7 +158,7 @@ public class MecanumDrive {
     }
     /// Turing left is an increse in Heading | Double getHeading()
     public double getHeading(){
-        return imu.getRobotYawPitchRollAngles().getRoll();
+        return imu.getRobotYawPitchRollAngles().getYaw();
     }
 
 
