@@ -89,7 +89,7 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
     private double getDegreeError(double target, double current) {
         return normalizeAngle(target - current);
     }
-    ///On Start, the Robot is at _ Degrees. For targetDegrees parameter, Maximum 180?°
+    ///On Start, the Robot is at _ Degrees. For targetDegrees parameter, Maximum [-180,180]°
     public void rotateLeft(double targetDegrees){
         double heading = drive.getHeading();
 
@@ -102,7 +102,7 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
         }   stopWheelMotors();
     }
 
-    ///On Start, the Robot is at _ Degrees. For targetDegrees parameter, Maximum 180?°
+    ///On Start, the Robot is at _ Degrees. For targetDegrees parameter, Maximum [-180,180]°
     public void rotateRight(double targetDegrees){
         double heading = drive.getHeading();
 
