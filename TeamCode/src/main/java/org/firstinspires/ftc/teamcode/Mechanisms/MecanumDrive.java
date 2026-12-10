@@ -13,14 +13,15 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-
-
+import org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity;
+import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 
 
 public class MecanumDrive {
 
     public DcMotor frontLeftMotor, backLeftMotor,frontRightMotor,backRightMotor, intakeMotor ;
     public DcMotorEx outtakeMotor;
+// Useful Resource for IMUs https://ftc-docs.firstinspires.org/en/latest/programming_resources/imu/imu.html
     public IMU imu;
     public DcMotorEx encoder;
 
@@ -152,6 +153,14 @@ public class MecanumDrive {
     public void driveContServo(double power){
         turretServo.setPower(power);
     }
+    public YawPitchRollAngles getYawPitchRollAngles(){
+        return imu.getRobotYawPitchRollAngles();
+    }
+    /// Turing left is an increse in Heading | Double getHeading()
+    public double getHeading(){
+        return imu.getRobotYawPitchRollAngles().getRoll();
+    }
+
 
 
 
@@ -159,6 +168,7 @@ public class MecanumDrive {
 
     public String toString(){
         try {
+            YawPitchRollAngles imuAngles = imu.getRobotYawPitchRollAngles();
             return String.format(
                     "=== MecanumDrive Status ===\n" +
                             "--- Drive Motors (Port | Pwr | Pos | Busy?) ---\n" +
@@ -168,16 +178,19 @@ public class MecanumDrive {
                             "BR (Port %d): Pwr=%.2f | Pos=%d | Busy=%b \n" +
                             "--- Other Motors and Servos ---\n" +
                             "Intake  (Port %d): Pwr=%.2f | Busy=%b \n" +
-                            "Outtake (Port %d): Pwr=%.2f | Busy=%b \n" +
-                            "Servo   (Port %d): Pos=%.2f | \n" +
-                    "%.2f",
+                            "Outtake (Port %d): Pwr=%.2f | Busy=%b            | Vol=%d \n" +
+                            "Servo   (Port %d): Pos=%.2f |  \n" +
+                            "TServo  (Port %d): Pwr=%.2f |  \n" +
+                            "IMU     Yaw(Z-Axis)=%.2f    | Pitch(X-Axis)=%.2f | Roll(Y-Axis)=%.2f",
                     frontLeftMotor.getPortNumber(), frontLeftMotor.getPower(), frontLeftMotor.getCurrentPosition(), frontLeftMotor.isBusy(),
                     backLeftMotor.getPortNumber(), backLeftMotor.getPower(), backLeftMotor.getCurrentPosition(), backLeftMotor.isBusy(),
                     frontRightMotor.getPortNumber(), frontRightMotor.getPower(), frontRightMotor.getCurrentPosition(), frontRightMotor.isBusy(),
                     backRightMotor.getPortNumber(), backRightMotor.getPower(), backRightMotor.getCurrentPosition(), backRightMotor.isBusy(),
                     intakeMotor.getPortNumber(), intakeMotor.getPower(), intakeMotor.isBusy(),
-                    outtakeMotor.getPortNumber(), outtakeMotor.getPower(), outtakeMotor.isBusy(),
-                    servo.getPortNumber(), servo.getPosition(), outtakeMotor.getVelocity()
+                    outtakeMotor.getPortNumber(), outtakeMotor.getPower(), outtakeMotor.isBusy(),  outtakeMotor.getVelocity(),
+                    servo.getPortNumber(), servo.getPosition(),
+                    turretServo.getPortNumber(), turretServo.getPower(),
+                    imuAngles.getYaw(), imuAngles.getPitch(), imuAngles.getRoll()
             );
         } catch (Exception e) {
             return String.format("Error: %S", e );
