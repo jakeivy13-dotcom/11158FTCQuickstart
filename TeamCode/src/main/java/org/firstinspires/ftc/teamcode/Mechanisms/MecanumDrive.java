@@ -13,10 +13,15 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
+
+import java.util.List;
 
 
 public class MecanumDrive {
@@ -43,7 +48,7 @@ public class MecanumDrive {
     PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, .01, 0, F);
     AprilTagWebcam webcam = new AprilTagWebcam();
 
-    public void init(HardwareMap hwMap){
+    public void init(HardwareMap hwMap, Telemetry t){
 
         //Connected to Port 3
         frontLeftMotor = hwMap.get(DcMotor.class,"FLmotor");
@@ -77,7 +82,7 @@ public class MecanumDrive {
 
         outtakeMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
 
-        webcam.init(hwMap, telemetry);
+        webcam.init(hwMap, t);
 
         imu = hwMap.get(IMU.class,"Imu");
 
@@ -161,15 +166,25 @@ public class MecanumDrive {
     public void updateWebcam(){
         webcam.update();
     }
+    public void displayWebcamDetectionTelemetry() {
+        for (AprilTagDetection aprilTagDetection: webcam.getDetectedTags()){
+            webcam.displayDetectionTelemetry(aprilTagDetection);
+        }
+    }
     /// Returns XYZ in a double array
     public double[] getAprilTagCords(int id){
         AprilTagSingleDetection CurrId = webcam.getTagBySpecific(id);
+        if (CurrId == null)
+            return null;
         return new double[]{CurrId.ftcPose.x, CurrId.ftcPose.y, CurrId.ftcPose.z};
     }
 
+    public AprilTagSingleDetection getBestIDFromView(){
+        webcam.update();
+        AprilTagSingleDetection detection = (AprilTagSingleDetection) webcam.selectBestTarget(webcam.getDetectedTags());
+        return detection;
 
-
-
+    }
     public double getServoPos(){ return servo.getPosition(); }
 
     public String toString(){

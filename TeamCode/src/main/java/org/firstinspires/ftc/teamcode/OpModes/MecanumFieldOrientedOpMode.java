@@ -5,12 +5,15 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.Mechanisms.MecanumDrive;
 
+import java.util.ArrayList;
+
 @TeleOp(name = "Mecanum Field Oriented")
 public class MecanumFieldOrientedOpMode extends OpMode {
 
     MecanumDrive drive = new MecanumDrive();
 
     double forward,strafe,rotate;
+    ArrayList<String> errors =new ArrayList<>();
 
 
     public double intakePow = -.6;
@@ -28,7 +31,7 @@ public class MecanumFieldOrientedOpMode extends OpMode {
 
     @Override
     public void init() {
-        drive.init(hardwareMap);
+        drive.init(hardwareMap, telemetry);
     }
     double turretTurnSpeed;
 
@@ -71,24 +74,28 @@ public class MecanumFieldOrientedOpMode extends OpMode {
             isCurTargetVelocityHigh = false;
         }
 
+    telemetry.clearAll();
 
-/*
+    try {
         drive.updateWebcam();
+        drive.displayWebcamDetectionTelemetry();
         webcamCords = drive.getAprilTagCords(30);
-
-       //Early Aim Bot
-        if (webcamCords[0] < -5)
-            turretTurnSpeed = -1;
-        else if (webcamCords[0] > 5)
-            turretTurnSpeed = 1;
-*/
+        if (webcamCords != null) {
+            //Early Aim Bot
+            if (webcamCords[0] < -5)
+                turretTurnSpeed = -1;
+            else if (webcamCords[0] > 5)
+                turretTurnSpeed = 1;
+        }
+    }catch (Exception e) {errors.add(e.toString());}
 
         drive.drive(strafe, forward,rotate);
         drive.driveOuttake(gamepad2.left_stick_y);
         drive.driveIntake(gamepad2.right_stick_y);
         drive.driveContServo(turretTurnSpeed);
 
-        telemetry.clearAll();
+        telemetry.addLine( errors.toString() );
+        errors.clear();
         telemetry.addLine( drive.toString() );
         telemetry.update();
 

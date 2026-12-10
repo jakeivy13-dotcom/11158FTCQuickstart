@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.Mechanisms.MecanumDrive;
@@ -27,6 +28,7 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
 
     }
     public void runOpMode(){
+        drive.init(hardwareMap, telemetry);
 
         drive.backLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         drive.frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -34,6 +36,13 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
         waitForStart();
 
 
+    }
+    public void toggleIntake(){
+        drive.intakeMotor.setPower(drive.intakeMotor.getPower() == 0 ? 1 : 0);
+    }
+
+    public void initDrive(){
+        drive.init(hardwareMap, telemetry);
     }
     public void stopWheelMotors() {
         drive.backLeftMotor.setPower(0);

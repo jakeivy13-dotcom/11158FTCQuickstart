@@ -20,6 +20,8 @@ public class AprilTagWebcam {
     private VisionPortal visionPortal;
     private List<AprilTagDetection> detectedTags = new ArrayList<>();
     private Telemetry telemetry;
+    final private double MAX_ROLL_DEG = 90.0;
+
 
     public void init(HardwareMap hwMap, Telemetry telemetry) {
         this.telemetry = telemetry;
@@ -88,6 +90,33 @@ public class AprilTagWebcam {
             }
         }
         return null;
+    }
+
+    public AprilTagDetection selectBestTarget(List<AprilTagDetection> detections) {
+        AprilTagClusterDetection bestCluster = null;
+        AprilTagSingleDetection bestSingle = null;
+
+        for (AprilTagDetection detection : detections) {
+            if (detection.ftcPose == null) {
+                continue;
+            }
+            if (Math.abs(detection.ftcPose.roll) > MAX_ROLL_DEG) {
+                continue;
+            }
+
+            if (detection instanceof AprilTagClusterDetection) {
+                AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
+                if (bestCluster == null || cluster.ftcPose.range < bestCluster.ftcPose.range) {
+                    bestCluster = cluster;
+                }
+            } else if (detection instanceof AprilTagSingleDetection) {
+                AprilTagSingleDetection single = (AprilTagSingleDetection) detection;
+                if (bestSingle == null || single.ftcPose.range < bestSingle.ftcPose.range) {
+                    bestSingle = single;
+                }
+            }
+        }
+        return bestCluster != null ? bestCluster : bestSingle;
     }
 
     public void stopVision() {
