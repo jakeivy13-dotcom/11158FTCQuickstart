@@ -15,14 +15,7 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
 
         //If we are adding aimbot, cords can go in here too.
 
-        BLUE_MID(10,18.4, 1000, 8),
-        BLUE_PILLAR_FAR(10, 17.7, 1200, 6),
-        BLUE_WALL_FAR(10, 15, 1500, 5), //untested values
-
-        RED_MID(10, 14.3, 1000, 8),
-        RED_PILLAR_FAR(11, 14.3, 1200, 6),
-        RED_WALL_FAR(10, 15, 1500, 5); // untested values
-
+        BLUE_HIVE(10.5,16.9, 1080, 8);
         final double P, F, velocityNeeded, durationSeconds;
 
         LAUNCH_POSITION(double P, double F, double velocityNeeded, double durationSeconds) {
@@ -168,18 +161,28 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
     }
 
 
-    public void launch(AutoBaseFile.LAUNCH_POSITION position){
+    public void launch(ForwardAutoPowerBased.LAUNCH_POSITION position){
 
 
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(position.P, 0, 0, position.F);
         drive.outtakeMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
         drive.outtakeMotor.setVelocity(position.velocityNeeded);
 
-        sleep(5000);
+        drive.outtakeMotor.setVelocity(1080);
+
+        sleep(227);
         toggleIntake();
-        sleep(4000);
+        sleep(227);
+        toggleIntake();
+        sleep(227);
+        toggleIntake();
+        sleep(227);
+        toggleIntake();
+        sleep(227);
         toggleIntake();
         drive.outtakeMotor.setVelocity(0);
+
+
 
 
 
