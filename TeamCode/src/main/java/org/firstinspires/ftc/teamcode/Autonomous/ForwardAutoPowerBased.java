@@ -35,19 +35,20 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
 
 
     }
-
-    public void forward(int time){
+    public void stopWheelMotors() {
+        drive.backLeftMotor.setPower(0);
+        drive.backRightMotor.setPower(0);
+        drive.frontLeftMotor.setPower(0);
+        drive.frontRightMotor.setPower(0);
+    }
+        public void forward(int time){
         drive.backLeftMotor.setPower(0.5);
         drive.backRightMotor.setPower(0.5);
         drive.frontLeftMotor.setPower(0.5);
         drive.frontRightMotor.setPower(0.5);
 
         sleep(time);
-
-        drive.backLeftMotor.setPower(0);
-        drive.backRightMotor.setPower(0);
-        drive.frontLeftMotor.setPower(0);
-        drive.frontRightMotor.setPower(0);
+        stopWheelMotors();
     }
 
     public void backward(int time){
@@ -57,11 +58,7 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
         drive.frontRightMotor.setPower(-0.5);
 
         sleep(time);
-
-        drive.backLeftMotor.setPower(0);
-        drive.backRightMotor.setPower(0);
-        drive.frontLeftMotor.setPower(0);
-        drive.frontRightMotor.setPower(0);
+        stopWheelMotors();
     }
 
     public void strafeLeft(int time){
@@ -71,11 +68,8 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
         drive.frontRightMotor.setPower(0.5);
 
         sleep(time);
+        stopWheelMotors();
 
-        drive.backLeftMotor.setPower(0);
-        drive.backRightMotor.setPower(0);
-        drive.frontLeftMotor.setPower(0);
-        drive.frontRightMotor.setPower(0);
     }
     public void strafeRight(int time){
         drive.backLeftMotor.setPower(-0.5);
@@ -84,39 +78,43 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
         drive.frontRightMotor.setPower(-0.5);
 
         sleep(time);
+        stopWheelMotors();
 
-        drive.backLeftMotor.setPower(0);
-        drive.backRightMotor.setPower(0);
-        drive.frontLeftMotor.setPower(0);
-        drive.frontRightMotor.setPower(0);
     }
+    ///On Start, the Robot is at _ Degrees
+    public void rotateLeft(double degrees){
+        double heading = drive.getHeading();
+        //Normalize Heading
+        while (heading > 360)
+            heading -= 360;
+        while (heading < 0)
+            heading += 360;
+        degrees = degrees + heading;
 
-    public void rotateLeft(){
-        drive.backLeftMotor.setPower(-0.5);
-        drive.backRightMotor.setPower(0.5);
-        drive.frontLeftMotor.setPower(-0.5);
-        drive.frontRightMotor.setPower(0.5);
-
-        sleep(1700);
-
-        drive.backLeftMotor.setPower(0);
-        drive.backRightMotor.setPower(0);
-        drive.frontLeftMotor.setPower(0);
-        drive.frontRightMotor.setPower(0);
+        while (heading > degrees ) {
+            drive.backLeftMotor.setPower(-0.5);
+            drive.backRightMotor.setPower(0.5);
+            drive.frontLeftMotor.setPower(-0.5);
+            drive.frontRightMotor.setPower(0.5);
+        }   stopWheelMotors();
     }
+    ///On Start, the Robot is at _ Degrees
+    public void rotateRight(double degrees){
+        double heading = drive.getHeading();
+        //Normalize Heading
+        while (heading > 360)
+            heading -= 360;
+        while (heading < 0)
+            heading += 360;
+        degrees = heading - degrees;
 
-    public void rotateRight(){
-        drive.backLeftMotor.setPower(0.5);
-        drive.backRightMotor.setPower(-0.5);
-        drive.frontLeftMotor.setPower(0.5);
-        drive.frontRightMotor.setPower(-0.5);
 
-        sleep(1700);
-
-        drive.backLeftMotor.setPower(0);
-        drive.backRightMotor.setPower(0);
-        drive.frontLeftMotor.setPower(0);
-        drive.frontRightMotor.setPower(0);
+        while (heading < degrees ) {
+            drive.backLeftMotor.setPower(-0.5);
+            drive.backRightMotor.setPower(0.5);
+            drive.frontLeftMotor.setPower(-0.5);
+            drive.frontRightMotor.setPower(0.5);
+        }   stopWheelMotors();
     }
 
 
@@ -182,13 +180,7 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
         toggleIntake();
         drive.outtakeMotor.setVelocity(0);
 
-
-
-
-
-
         runTime.reset();
-
         while (runTime.seconds() <= position.durationSeconds){
             telemetry.addData("Target Velocity", 1500);
             telemetry.addData("Current Velocity", drive.outtakeMotor.getVelocity());
