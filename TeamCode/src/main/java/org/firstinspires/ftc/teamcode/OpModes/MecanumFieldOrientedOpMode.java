@@ -16,6 +16,8 @@ public class MecanumFieldOrientedOpMode extends OpMode {
     public double intakePow = -.6;
     public double intakePow2 = 0;
     public double intakeTime = .26;
+    //XYZ
+    public double[] webcamCords = {};
 
     double curTargetVelocity = 0;
     boolean isCurTargetVelocityHigh = false;
@@ -34,7 +36,6 @@ public class MecanumFieldOrientedOpMode extends OpMode {
     @Override
     public void loop() {
 
-
         rotate = (gamepad1.right_bumper ? 0:1) + (gamepad1.left_bumper ? 0:-1);
 
         turretTurnSpeed = (gamepad2.dpad_up ? 0:1) + (gamepad2.dpad_down ? 0:-1);
@@ -42,6 +43,7 @@ public class MecanumFieldOrientedOpMode extends OpMode {
         forward = (-gamepad1.left_stick_y);
 
         strafe = (gamepad1.right_stick_x);
+
 
         if (gamepad2.x) {
             if (getRuntime() < intakeTime) {
@@ -70,8 +72,16 @@ public class MecanumFieldOrientedOpMode extends OpMode {
         }
 
 
+/*
+        drive.updateWebcam();
+        webcamCords = drive.getAprilTagCords(30);
 
-
+       //Early Aim Bot
+        if (webcamCords[0] < -5)
+            turretTurnSpeed = -1;
+        else if (webcamCords[0] > 5)
+            turretTurnSpeed = 1;
+*/
 
         drive.drive(strafe, forward,rotate);
         drive.driveOuttake(gamepad2.left_stick_y);

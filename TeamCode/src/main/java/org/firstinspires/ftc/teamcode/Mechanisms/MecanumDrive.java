@@ -1,6 +1,7 @@
 
 package org.firstinspires.ftc.teamcode.Mechanisms;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.gamepad2;
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -15,6 +16,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 
 public class MecanumDrive {
@@ -39,11 +41,9 @@ public class MecanumDrive {
 
 
     PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, .01, 0, F);
+    AprilTagWebcam webcam = new AprilTagWebcam();
 
     public void init(HardwareMap hwMap){
-
-
-
 
         //Connected to Port 3
         frontLeftMotor = hwMap.get(DcMotor.class,"FLmotor");
@@ -68,8 +68,6 @@ public class MecanumDrive {
         frontRightMotor.setDirection(DcMotor.Direction.FORWARD);
 
 
-
-
         frontLeftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         backLeftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         frontRightMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -79,7 +77,7 @@ public class MecanumDrive {
 
         outtakeMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
 
-
+        webcam.init(hwMap, telemetry);
 
         imu = hwMap.get(IMU.class,"Imu");
 
@@ -159,6 +157,14 @@ public class MecanumDrive {
     /// Turing left is an increse in Heading | Double getHeading()
     public double getHeading(){
         return imu.getRobotYawPitchRollAngles().getYaw();
+    }
+    public void updateWebcam(){
+        webcam.update();
+    }
+    /// Returns XYZ in a double array
+    public double[] getAprilTagCords(int id){
+        AprilTagSingleDetection CurrId = webcam.getTagBySpecific(id);
+        return new double[]{CurrId.ftcPose.x, CurrId.ftcPose.y, CurrId.ftcPose.z};
     }
 
 
