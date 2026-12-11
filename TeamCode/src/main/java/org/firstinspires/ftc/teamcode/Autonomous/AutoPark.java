@@ -11,6 +11,7 @@ public class AutoPark extends ForwardAutoPowerBased {
 
     @Override
     public void runOpMode() {
+        initDrive();
         waitForStart();
 
         forward(1000);

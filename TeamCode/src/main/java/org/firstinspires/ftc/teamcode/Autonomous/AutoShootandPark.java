@@ -12,6 +12,7 @@ public class AutoShootandPark extends ForwardAutoPowerBased {
     @Override
     public void runOpMode() {
         //launch preloaded pollen
+        initDrive();
         waitForStart();
         launch(LAUNCH_POSITION.BLUE_HIVE);
 
