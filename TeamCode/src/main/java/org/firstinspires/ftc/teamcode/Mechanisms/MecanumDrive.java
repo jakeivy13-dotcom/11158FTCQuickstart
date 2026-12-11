@@ -37,7 +37,7 @@ public class MecanumDrive {
     private double F = 16.9;
     private double P = 10.5;
 
-    double curTargetVelocity = 0;
+
 
 
     PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, .01, 0, F);
