@@ -26,8 +26,8 @@ public class AutoBlueShootandPark extends ForwardAutoPowerBased {
        //grab 4 pollen from hive
         forward(1000);
         strafeLeft(2000);
-        forward(3000);
-        strafeLeft(1000);
+        forward(1500);
+        //strafeLeft(1000);
 
         //rotateLeft(90);
         //forward(500);
