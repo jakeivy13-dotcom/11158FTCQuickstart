@@ -92,11 +92,11 @@ public class AprilTagWebcam {
         return null;
     }
 
-    public AprilTagDetection selectBestTarget(List<AprilTagDetection> detections) {
+    public AprilTagDetection selectBestTarget() {
         AprilTagClusterDetection bestCluster = null;
         AprilTagSingleDetection bestSingle = null;
 
-        for (AprilTagDetection detection : detections) {
+        for (AprilTagDetection detection : detectedTags) {
             if (detection.ftcPose == null) {
                 continue;
             }

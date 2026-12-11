@@ -178,10 +178,16 @@ public class MecanumDrive {
             return null;
         return new double[]{CurrId.ftcPose.x, CurrId.ftcPose.y, CurrId.ftcPose.z};
     }
+    public double[] getAprilTagCords(){
+        AprilTagDetection CurrId = webcam.selectBestTarget();
+        if (CurrId == null)
+            return null;
+        return new double[]{CurrId.ftcPose.x, CurrId.ftcPose.y, CurrId.ftcPose.z};
+    }
 
     public AprilTagSingleDetection getBestIDFromView(){
         webcam.update();
-        AprilTagSingleDetection detection = (AprilTagSingleDetection) webcam.selectBestTarget(webcam.getDetectedTags());
+        AprilTagSingleDetection detection = (AprilTagSingleDetection) webcam.selectBestTarget();
         return detection;
 
     }

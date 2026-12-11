@@ -79,7 +79,7 @@ public class MecanumFieldOrientedOpMode extends OpMode {
     try {
         drive.updateWebcam();
         drive.displayWebcamDetectionTelemetry();
-        webcamCords = drive.getAprilTagCords(30);
+        webcamCords = drive.getAprilTagCords();
         if (webcamCords != null) {
             //Early Aim Bot
             if (webcamCords[0] < -5)
