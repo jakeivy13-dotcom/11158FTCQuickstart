@@ -26,8 +26,12 @@ public class AprilTagWebcamTest extends OpMode {
     public void loop() {
 
         webcam.update();
-        AprilTagSingleDetection Id20 = webcam.getTagBySpecific(20);
-        webcam.displayDetectionTelemetry(Id20);
+        AprilTagSingleDetection Id = webcam.getTagBySpecific(30);
+        webcam.displayDetectionTelemetry(Id);
+        AprilTagSingleDetection Id1 = webcam.getTagBySpecific(31);
+        webcam.displayDetectionTelemetry(Id1);
+        AprilTagSingleDetection Id2 = webcam.getTagBySpecific(32);
+        webcam.displayDetectionTelemetry(Id2);
 
     }
 }

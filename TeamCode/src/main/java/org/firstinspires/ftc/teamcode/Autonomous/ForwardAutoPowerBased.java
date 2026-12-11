@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.Mechanisms.MecanumDrive;
@@ -15,7 +16,7 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
 
         //If we are adding aimbot, cords can go in here too.
 
-        BLUE_HIVE(10.5,16.9, 1080, 8);
+        BLUE_HIVE(10.5,16.9, 1110, 1);
         final double P, F, velocityNeeded, durationSeconds;
 
         LAUNCH_POSITION(double P, double F, double velocityNeeded, double durationSeconds) {
@@ -27,13 +28,22 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
 
     }
     public void runOpMode(){
+        drive.init(hardwareMap, telemetry);
 
-        drive.backLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        drive.frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-
+        drive.frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
+        drive.backLeftMotor.setDirection(DcMotor.Direction.REVERSE);
+        drive.backRightMotor.setDirection(DcMotor.Direction.REVERSE);
+        drive.frontRightMotor.setDirection(DcMotor.Direction.FORWARD);
         waitForStart();
 
 
+    }
+    public void toggleIntake(){
+        drive.intakeMotor.setPower(drive.intakeMotor.getPower() == 0 ? 1 : 0);
+    }
+
+    public void initDrive(){
+        drive.init(hardwareMap, telemetry);
     }
     public void stopWheelMotors() {
         drive.backLeftMotor.setPower(0);
@@ -158,45 +168,24 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
 
 
     public void launch(ForwardAutoPowerBased.LAUNCH_POSITION position){
-
-
+        drive.outtakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(position.P, 0, 0, position.F);
         drive.outtakeMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
         drive.outtakeMotor.setVelocity(position.velocityNeeded);
 
-        drive.outtakeMotor.setVelocity(1080);
+        drive.outtakeMotor.setVelocity(position.velocityNeeded);
 
-        sleep(227);
-        toggleIntake();
-        sleep(227);
-        toggleIntake();
-        sleep(227);
-        toggleIntake();
-        sleep(227);
-        toggleIntake();
-        sleep(227);
-        toggleIntake();
-        drive.outtakeMotor.setVelocity(0);
-
-        runTime.reset();
-        while (runTime.seconds() <= position.durationSeconds){
-            telemetry.addData("Target Velocity", 1500);
-            telemetry.addData("Current Velocity", drive.outtakeMotor.getVelocity());
-            telemetry.addData("Error", 1500 - drive.outtakeMotor.getVelocity());
-            telemetry.addLine();
-
-            telemetry.addData("Timer", runTime.milliseconds());
-            telemetry.addData("Timeout", position.durationSeconds);
-
-
-
-            telemetry.update();
-
-
+        sleep(3000);
+        for (int i = 0; i<=6; i++ ) {
+            toggleIntake();
+            sleep(100);
+            toggleIntake();
+            sleep(700);
         }
 
+        drive.outtakeMotor.setVelocity(0);
 
-        toggleIntake();
+
 
 
 
