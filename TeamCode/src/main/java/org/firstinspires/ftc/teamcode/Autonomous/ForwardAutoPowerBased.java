@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.Mechanisms.MecanumDrive;
@@ -15,7 +16,7 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
 
         //If we are adding aimbot, cords can go in here too.
 
-        BLUE_HIVE(10.5,16.9, 1080, 8);
+        BLUE_HIVE(10.5,16.9, 1080, 1);
         final double P, F, velocityNeeded, durationSeconds;
 
         LAUNCH_POSITION(double P, double F, double velocityNeeded, double durationSeconds) {
@@ -27,27 +28,37 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
 
     }
     public void runOpMode(){
+        drive.init(hardwareMap, telemetry);
 
-        drive.backLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        drive.frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-
+        drive.frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
+        drive.backLeftMotor.setDirection(DcMotor.Direction.REVERSE);
+        drive.backRightMotor.setDirection(DcMotor.Direction.REVERSE);
+        drive.frontRightMotor.setDirection(DcMotor.Direction.FORWARD);
         waitForStart();
 
 
     }
+    public void toggleIntake(){
+        drive.intakeMotor.setPower(drive.intakeMotor.getPower() == 0 ? 1 : 0);
+    }
 
-    public void forward(int time){
+    public void initDrive(){
+        drive.init(hardwareMap, telemetry);
+    }
+    public void stopWheelMotors() {
+        drive.backLeftMotor.setPower(0);
+        drive.backRightMotor.setPower(0);
+        drive.frontLeftMotor.setPower(0);
+        drive.frontRightMotor.setPower(0);
+    }
+        public void forward(int time){
         drive.backLeftMotor.setPower(0.5);
         drive.backRightMotor.setPower(0.5);
         drive.frontLeftMotor.setPower(0.5);
         drive.frontRightMotor.setPower(0.5);
 
         sleep(time);
-
-        drive.backLeftMotor.setPower(0);
-        drive.backRightMotor.setPower(0);
-        drive.frontLeftMotor.setPower(0);
-        drive.frontRightMotor.setPower(0);
+        stopWheelMotors();
     }
 
     public void backward(int time){
@@ -57,11 +68,7 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
         drive.frontRightMotor.setPower(-0.5);
 
         sleep(time);
-
-        drive.backLeftMotor.setPower(0);
-        drive.backRightMotor.setPower(0);
-        drive.frontLeftMotor.setPower(0);
-        drive.frontRightMotor.setPower(0);
+        stopWheelMotors();
     }
 
     public void strafeLeft(int time){
@@ -71,11 +78,8 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
         drive.frontRightMotor.setPower(0.5);
 
         sleep(time);
+        stopWheelMotors();
 
-        drive.backLeftMotor.setPower(0);
-        drive.backRightMotor.setPower(0);
-        drive.frontLeftMotor.setPower(0);
-        drive.frontRightMotor.setPower(0);
     }
     public void strafeRight(int time){
         drive.backLeftMotor.setPower(-0.5);
@@ -84,39 +88,41 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
         drive.frontRightMotor.setPower(-0.5);
 
         sleep(time);
+        stopWheelMotors();
 
-        drive.backLeftMotor.setPower(0);
-        drive.backRightMotor.setPower(0);
-        drive.frontLeftMotor.setPower(0);
-        drive.frontRightMotor.setPower(0);
+    }
+    private double normalizeAngle(double angle) {
+        while (angle > 180) angle -= 360;
+        while (angle <= -180) angle += 360;
+        return angle;
+    }
+    private double getDegreeError(double target, double current) {
+        return normalizeAngle(target - current);
+    }
+    ///On Start, the Robot is at _ Degrees. For targetDegrees parameter, Maximum [-180,180]°
+    public void rotateLeft(double targetDegrees){
+        double heading = drive.getHeading();
+
+        while ( Math.abs(getDegreeError(targetDegrees,heading)) > 1.5) {
+            heading = drive.getHeading();
+            drive.backLeftMotor.setPower(-0.5);
+            drive.backRightMotor.setPower(0.5);
+            drive.frontLeftMotor.setPower(-0.5);
+            drive.frontRightMotor.setPower(0.5);
+        }   stopWheelMotors();
     }
 
-    public void rotateLeft(){
-        drive.backLeftMotor.setPower(-0.5);
-        drive.backRightMotor.setPower(0.5);
-        drive.frontLeftMotor.setPower(-0.5);
-        drive.frontRightMotor.setPower(0.5);
+    ///On Start, the Robot is at _ Degrees. For targetDegrees parameter, Maximum [-180,180]°
+    public void rotateRight(double targetDegrees){
+        double heading = drive.getHeading();
 
-        sleep(1700);
-
-        drive.backLeftMotor.setPower(0);
-        drive.backRightMotor.setPower(0);
-        drive.frontLeftMotor.setPower(0);
-        drive.frontRightMotor.setPower(0);
-    }
-
-    public void rotateRight(){
-        drive.backLeftMotor.setPower(0.5);
-        drive.backRightMotor.setPower(-0.5);
-        drive.frontLeftMotor.setPower(0.5);
-        drive.frontRightMotor.setPower(-0.5);
-
-        sleep(1700);
-
-        drive.backLeftMotor.setPower(0);
-        drive.backRightMotor.setPower(0);
-        drive.frontLeftMotor.setPower(0);
-        drive.frontRightMotor.setPower(0);
+        while ( Math.abs(getDegreeError(targetDegrees,heading)) > 1.5) {
+            heading = drive.getHeading();
+            drive.backLeftMotor.setPower(0.5);
+            drive.backRightMotor.setPower(-0.5);
+            drive.frontLeftMotor.setPower(0.5);
+            drive.frontRightMotor.setPower(-0.5);
+        }   stopWheelMotors();
     }
 
 
@@ -162,51 +168,24 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
 
 
     public void launch(ForwardAutoPowerBased.LAUNCH_POSITION position){
-
-
+        drive.outtakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(position.P, 0, 0, position.F);
         drive.outtakeMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
         drive.outtakeMotor.setVelocity(position.velocityNeeded);
 
-        drive.outtakeMotor.setVelocity(1080);
+        drive.outtakeMotor.setVelocity(position.velocityNeeded);
 
-        sleep(227);
-        toggleIntake();
-        sleep(227);
-        toggleIntake();
-        sleep(227);
-        toggleIntake();
-        sleep(227);
-        toggleIntake();
-        sleep(227);
-        toggleIntake();
+        sleep(3000);
+        for (int i = 0; i<=6; i++ ) {
+            toggleIntake();
+            sleep(100);
+            toggleIntake();
+            sleep(700);
+        }
+
         drive.outtakeMotor.setVelocity(0);
 
 
-
-
-
-
-        runTime.reset();
-
-        while (runTime.seconds() <= position.durationSeconds){
-            telemetry.addData("Target Velocity", 1500);
-            telemetry.addData("Current Velocity", drive.outtakeMotor.getVelocity());
-            telemetry.addData("Error", 1500 - drive.outtakeMotor.getVelocity());
-            telemetry.addLine();
-
-            telemetry.addData("Timer", runTime.milliseconds());
-            telemetry.addData("Timeout", position.durationSeconds);
-
-
-
-            telemetry.update();
-
-
-        }
-
-
-        toggleIntake();
 
 
 

@@ -16,9 +16,9 @@ public class FlyWheelTuning extends OpMode {
     public DcMotorEx flywheelMotor;
     public DcMotor intake;
 
-    public double highVelocity = 1080;
+    public double highVelocity = 1110;
     public double lowVelocity = 900;
-    public double intakePow = -.6;
+    public double intakePow = -.65;
     public double intakePow2 = 0;
     public double intakeTime = .26;
     public  double n = 0;
@@ -124,21 +124,24 @@ public class FlyWheelTuning extends OpMode {
 
         intake.setPower(0);
 
+        if (gamepad2.xWasPressed()){
+            intakePow2 = intakePow;
+            resetRuntime();
+        }
 
         if (gamepad2.x) {
-            if (getRuntime() < intakeTime) {
-                intakePow2 = intakePow;
-            } else {
+            if (getRuntime() > .15){
                 intakePow2 = 0;
             }
-            if (getRuntime() > intakeTime * 2) {
+            if (getRuntime() > intakeTime + .175){
                 resetRuntime();
+                intakePow2 = intakePow;
             }
 
 
             intake.setPower(gamepad2.left_stick_y + intakePow2);
 
-        }
+        } else{intake.setPower(0);}
             double curVelocity = flywheelMotor.getVelocity();
             double error = curTargetVelocity - curVelocity;
             flywheelMotor.setVelocity(curTargetVelocity);

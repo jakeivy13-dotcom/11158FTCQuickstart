@@ -277,7 +277,7 @@ public class AutoBaseFile extends LinearOpMode {
     }
 
     //Other methods....
-    public void toggleIntake(){
+    private void toggleIntake(){
         drive.intakeMotor.setPower(drive.intakeMotor.getPower() == 0 ? 1 : 0);
     }
 

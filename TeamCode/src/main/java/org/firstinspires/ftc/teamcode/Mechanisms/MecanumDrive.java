@@ -1,6 +1,7 @@
 
 package org.firstinspires.ftc.teamcode.Mechanisms;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.gamepad2;
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -12,15 +13,22 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity;
+import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
-
+import java.util.List;
 
 
 public class MecanumDrive {
 
     public DcMotor frontLeftMotor, backLeftMotor,frontRightMotor,backRightMotor, intakeMotor ;
     public DcMotorEx outtakeMotor;
+// Useful Resource for IMUs https://ftc-docs.firstinspires.org/en/latest/programming_resources/imu/imu.html
     public IMU imu;
     public DcMotorEx encoder;
 
@@ -34,15 +42,13 @@ public class MecanumDrive {
     private double F = 16.9;
     private double P = 10.5;
 
-    double curTargetVelocity = 0;
+
 
 
     PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, .01, 0, F);
+    AprilTagWebcam webcam = new AprilTagWebcam();
 
-    public void init(HardwareMap hwMap){
-
-
-
+    public void init(HardwareMap hwMap, Telemetry t){
 
         //Connected to Port 3
         frontLeftMotor = hwMap.get(DcMotor.class,"FLmotor");
@@ -67,8 +73,6 @@ public class MecanumDrive {
         frontRightMotor.setDirection(DcMotor.Direction.FORWARD);
 
 
-
-
         frontLeftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         backLeftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         frontRightMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -78,7 +82,7 @@ public class MecanumDrive {
 
         outtakeMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
 
-
+        webcam.init(hwMap, t);
 
         imu = hwMap.get(IMU.class,"Imu");
 
@@ -152,13 +156,46 @@ public class MecanumDrive {
     public void driveContServo(double power){
         turretServo.setPower(power);
     }
+    public YawPitchRollAngles getYawPitchRollAngles(){
+        return imu.getRobotYawPitchRollAngles();
+    }
+    /// Turing left is an increse in Heading | Double getHeading()
+    public double getHeading(){
+        return imu.getRobotYawPitchRollAngles().getYaw();
+    }
+    public void updateWebcam(){
+        webcam.update();
+    }
+    public void displayWebcamDetectionTelemetry() {
+        for (AprilTagDetection aprilTagDetection: webcam.getDetectedTags()){
+            webcam.displayDetectionTelemetry(aprilTagDetection);
+        }
+    }
+    /// Returns XYZ in a double array
+    public double[] getAprilTagCords(int id){
+        AprilTagSingleDetection CurrId = webcam.getTagBySpecific(id);
+        if (CurrId == null)
+            return null;
+        return new double[]{CurrId.ftcPose.x, CurrId.ftcPose.y, CurrId.ftcPose.z};
+    }
+    public double[] getAprilTagCords(){
+        AprilTagDetection CurrId = webcam.selectBestTarget();
+        if (CurrId == null)
+            return null;
+        return new double[]{CurrId.ftcPose.x, CurrId.ftcPose.y, CurrId.ftcPose.z};
+    }
 
+    public AprilTagSingleDetection getBestIDFromView(){
+        webcam.update();
+        AprilTagSingleDetection detection = (AprilTagSingleDetection) webcam.selectBestTarget();
+        return detection;
 
-
+    }
     public double getServoPos(){ return servo.getPosition(); }
 
     public String toString(){
         try {
+            YawPitchRollAngles imuAngles = imu.getRobotYawPitchRollAngles();
             return String.format(
                     "=== MecanumDrive Status ===\n" +
                             "--- Drive Motors (Port | Pwr | Pos | Busy?) ---\n" +
@@ -168,16 +205,19 @@ public class MecanumDrive {
                             "BR (Port %d): Pwr=%.2f | Pos=%d | Busy=%b \n" +
                             "--- Other Motors and Servos ---\n" +
                             "Intake  (Port %d): Pwr=%.2f | Busy=%b \n" +
-                            "Outtake (Port %d): Pwr=%.2f | Busy=%b \n" +
-                            "Servo   (Port %d): Pos=%.2f | \n" +
-                    "%.2f",
+                            "Outtake (Port %d): Pwr=%.2f | Busy=%b            | Vol=%d \n" +
+                            "Servo   (Port %d): Pos=%.2f |  \n" +
+                            "TServo  (Port %d): Pwr=%.2f |  \n" +
+                            "IMU     Yaw(Z-Axis)=%.2f    | Pitch(X-Axis)=%.2f | Roll(Y-Axis)=%.2f",
                     frontLeftMotor.getPortNumber(), frontLeftMotor.getPower(), frontLeftMotor.getCurrentPosition(), frontLeftMotor.isBusy(),
                     backLeftMotor.getPortNumber(), backLeftMotor.getPower(), backLeftMotor.getCurrentPosition(), backLeftMotor.isBusy(),
                     frontRightMotor.getPortNumber(), frontRightMotor.getPower(), frontRightMotor.getCurrentPosition(), frontRightMotor.isBusy(),
                     backRightMotor.getPortNumber(), backRightMotor.getPower(), backRightMotor.getCurrentPosition(), backRightMotor.isBusy(),
                     intakeMotor.getPortNumber(), intakeMotor.getPower(), intakeMotor.isBusy(),
-                    outtakeMotor.getPortNumber(), outtakeMotor.getPower(), outtakeMotor.isBusy(),
-                    servo.getPortNumber(), servo.getPosition(), outtakeMotor.getVelocity()
+                    outtakeMotor.getPortNumber(), outtakeMotor.getPower(), outtakeMotor.isBusy(),  outtakeMotor.getVelocity(),
+                    servo.getPortNumber(), servo.getPosition(),
+                    turretServo.getPortNumber(), turretServo.getPower(),
+                    imuAngles.getYaw(), imuAngles.getPitch(), imuAngles.getRoll()
             );
         } catch (Exception e) {
             return String.format("Error: %S", e );
