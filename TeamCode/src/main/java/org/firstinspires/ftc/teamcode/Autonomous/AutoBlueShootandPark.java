@@ -26,25 +26,28 @@ public class AutoBlueShootandPark extends ForwardAutoPowerBased {
        //grab 4 pollen from hive
         forward(1000);
         strafeLeft(2000);
-        forward(500);
-        rotateLeft(90);
-        forward(500);
-        sleep(2000);
+        forward(3000);
+        strafeLeft(1000);
+
+        //rotateLeft(90);
+        //forward(500);
+        //sleep(2000);
+
 
 
 
         //launch  pollen from flower
-        backward(500);
+       /* backward(500);
         rotateLeft(180);
         forward(500);
         rotateLeft(-150);
-        forward(250);
+        forward(250);*/
 
-        drive.turretServo.setPower(1);
+        //drive.turretServo.setPower(1);
         //forward(1000);
         //rotateRight();
         //backward(1000);
-        launch(LAUNCH_POSITION.BLUE_HIVE);
+        //launch(LAUNCH_POSITION.BLUE_HIVE);
 
 
 

@@ -16,7 +16,7 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
 
         //If we are adding aimbot, cords can go in here too.
 
-        BLUE_HIVE(10.5,16.9, 1110, 1);
+        BLUE_HIVE(10.5,16.9, 1080, 1);
         final double P, F, velocityNeeded, durationSeconds;
 
         LAUNCH_POSITION(double P, double F, double velocityNeeded, double durationSeconds) {
