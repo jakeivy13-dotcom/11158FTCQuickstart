@@ -207,8 +207,7 @@ public class MecanumDrive {
                             "Intake  (Port %d): Pwr=%.2f | Busy=%b \n" +
                             "Outtake (Port %d): Pwr=%.2f | Busy=%b            | Vol=%d \n" +
                             "Servo   (Port %d): Pos=%.2f |  \n" +
-                            "TServo  (Port %d): Pwr=%.2f |  \n" +
-                            "IMU     Yaw(Z-Axis)=%.2f    | Pitch(X-Axis)=%.2f | Roll(Y-Axis)=%.2f",
+                            "TServo  (Port %d): Pwr=%.2f |  \n",
                     frontLeftMotor.getPortNumber(), frontLeftMotor.getPower(), frontLeftMotor.getCurrentPosition(), frontLeftMotor.isBusy(),
                     backLeftMotor.getPortNumber(), backLeftMotor.getPower(), backLeftMotor.getCurrentPosition(), backLeftMotor.isBusy(),
                     frontRightMotor.getPortNumber(), frontRightMotor.getPower(), frontRightMotor.getCurrentPosition(), frontRightMotor.isBusy(),
@@ -216,8 +215,7 @@ public class MecanumDrive {
                     intakeMotor.getPortNumber(), intakeMotor.getPower(), intakeMotor.isBusy(),
                     outtakeMotor.getPortNumber(), outtakeMotor.getPower(), outtakeMotor.isBusy(),  outtakeMotor.getVelocity(),
                     servo.getPortNumber(), servo.getPosition(),
-                    turretServo.getPortNumber(), turretServo.getPower(),
-                    imuAngles.getYaw(), imuAngles.getPitch(), imuAngles.getRoll()
+                    turretServo.getPortNumber(), turretServo.getPower()
             );
         } catch (Exception e) {
             return String.format("Error: %S", e );
