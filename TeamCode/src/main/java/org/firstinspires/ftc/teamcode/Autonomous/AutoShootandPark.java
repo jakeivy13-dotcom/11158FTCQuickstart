@@ -36,7 +36,7 @@ public class AutoShootandPark extends ForwardAutoPowerBased {
         //forward(1000);
         //rotateRight();
         //backward(1000);
-        launch(LAUNCH_POSITION.BLUE_HIVE);
+        //launch(LAUNCH_POSITION.BLUE_HIVE);
 
 
 

@@ -28,12 +28,7 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
 
     }
     public void runOpMode(){
-        drive.init(hardwareMap, telemetry);
-
-        drive.frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
-        drive.backLeftMotor.setDirection(DcMotor.Direction.REVERSE);
-        drive.backRightMotor.setDirection(DcMotor.Direction.REVERSE);
-        drive.frontRightMotor.setDirection(DcMotor.Direction.FORWARD);
+        initDrive();
         waitForStart();
 
 
@@ -44,6 +39,10 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
 
     public void initDrive(){
         drive.init(hardwareMap, telemetry);
+        drive.frontLeftMotor.setDirection(DcMotor.Direction.FORWARD);
+        drive.backLeftMotor.setDirection(DcMotor.Direction.REVERSE);
+        drive.backRightMotor.setDirection(DcMotor.Direction.FORWARD);
+        drive.frontRightMotor.setDirection(DcMotor.Direction.FORWARD);
     }
     public void stopWheelMotors() {
         drive.backLeftMotor.setPower(0);
