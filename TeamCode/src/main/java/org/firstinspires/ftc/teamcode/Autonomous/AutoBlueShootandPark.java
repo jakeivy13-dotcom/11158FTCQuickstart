@@ -12,21 +12,20 @@ public class AutoBlueShootandPark extends ForwardAutoPowerBased {
 
     @Override
     public void runOpMode() {
-        drive.init(hardwareMap, telemetry);
+        initDrive();
         drive.servo.setPosition(0);
 
-        drive.frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
-        drive.backLeftMotor.setDirection(DcMotor.Direction.FORWARD);
-        drive.backRightMotor.setDirection(DcMotor.Direction.REVERSE);
-        drive.frontRightMotor.setDirection(DcMotor.Direction.REVERSE);
+
         //launch preloaded pollen
         waitForStart();
         launch(LAUNCH_POSITION.BLUE_HIVE);
 
        //grab 4 pollen from hive
-        forward(1000);
-        strafeLeft(2000);
-        forward(1500);
+        forward(900);
+        strafeLeft(1750);
+        forward(600);
+        forward(950);
+        strafeLeft(1000);
         //strafeLeft(1000);
 
         //rotateLeft(90);

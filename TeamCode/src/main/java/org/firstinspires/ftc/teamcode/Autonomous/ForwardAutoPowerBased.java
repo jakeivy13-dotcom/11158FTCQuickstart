@@ -16,7 +16,7 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
 
         //If we are adding aimbot, cords can go in here too.
 
-        BLUE_HIVE(10.5,16.9, 1080, 1);
+        BLUE_HIVE(10.5,17.3, 1200, 1);
         final double P, F, velocityNeeded, durationSeconds;
 
         LAUNCH_POSITION(double P, double F, double velocityNeeded, double durationSeconds) {
@@ -44,6 +44,10 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
 
     public void initDrive(){
         drive.init(hardwareMap, telemetry);
+        drive.frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
+        drive.backLeftMotor.setDirection(DcMotor.Direction.FORWARD);
+        drive.backRightMotor.setDirection(DcMotor.Direction.REVERSE);
+        drive.frontRightMotor.setDirection(DcMotor.Direction.REVERSE);
     }
     public void stopWheelMotors() {
         drive.backLeftMotor.setPower(0);
@@ -176,12 +180,19 @@ public class ForwardAutoPowerBased extends AutoBaseFile {
         drive.outtakeMotor.setVelocity(position.velocityNeeded);
 
         sleep(3000);
-        for (int i = 0; i<=6; i++ ) {
+       /* for (int i = 0; i<=6; i++ ) {
             toggleIntake();
             sleep(100);
             toggleIntake();
             sleep(700);
+        }*/
+        for (int i = 0; i<=6; i++ ) {
+            toggleIntake();
+            sleep(70);
+            toggleIntake();
+            sleep(800);
         }
+
 
         drive.outtakeMotor.setVelocity(0);
 

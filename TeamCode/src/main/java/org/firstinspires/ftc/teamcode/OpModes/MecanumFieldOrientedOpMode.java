@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.OpModes;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.teamcode.Mechanisms.MecanumDrive;
 
@@ -18,15 +19,14 @@ public class MecanumFieldOrientedOpMode extends OpMode {
 
     public double intakePow = -.6;
     public double intakePow2 = 0;
-    public double intakeTime = .26;
+    public double intakeTime = .7;
     //XYZ
     public double[] webcamCords = {};
 
     double curTargetVelocity = 0;
     boolean isCurTargetVelocityHigh = false;
 
-    public double highVelocity = 1080;
-    public double lowVelocity = 900;
+    public double highVelocity = 1120   ;
 
 
     @Override
@@ -48,51 +48,49 @@ public class MecanumFieldOrientedOpMode extends OpMode {
         strafe = (gamepad1.right_stick_x);
 
 
-        if (gamepad2.x) {
-            if (getRuntime() < intakeTime) {
-                intakePow2 = intakePow;
-            } else {
-                intakePow2 = 0;
-            }
-            if (getRuntime() > intakeTime * 2) {
-                resetRuntime();
-            }
+        if(gamepad1.xWasPressed()){
+            intakePow = 1;
+            resetRuntime();
         }
 
-        if (gamepad1.yWasPressed() || gamepad2.yWasPressed()) {
+        if (gamepad2.x) {
+            if (getRuntime() > .08) {
+                intakePow = 0;
+            }
+            if (getRuntime() > intakeTime + .08) {
+                resetRuntime();
+                intakePow = 1;
+            }
+        }else {intakePow=0;}
+
+        if (gamepad2.yWasPressed()) {
             if (isCurTargetVelocityHigh) {
-                curTargetVelocity = lowVelocity;
+                curTargetVelocity = 0;
                 isCurTargetVelocityHigh = false;
             } else {
                 curTargetVelocity = highVelocity;
                 isCurTargetVelocityHigh = true;
             }
         }
-
-        if (gamepad1.aWasPressed() || gamepad2.aWasPressed()) {
-            curTargetVelocity = 0;
-            isCurTargetVelocityHigh = false;
-        }
-
     telemetry.clearAll();
 
-    try {
-        drive.updateWebcam();
-        drive.displayWebcamDetectionTelemetry();
-        webcamCords = drive.getAprilTagCords();
-        if (webcamCords != null) {
-            //Early Aim Bot
-            if (webcamCords[0] < -5)
-                turretTurnSpeed = -1;
-            else if (webcamCords[0] > 5)
-                turretTurnSpeed = 1;
-        }
-    }catch (Exception e) {errors.add(e.toString());}
+//    try {
+//        drive.updateWebcam();
+//        drive.displayWebcamDetectionTelemetry();
+//        webcamCords = drive.getAprilTagCords();
+//        if (webcamCords != null) {
+//            //Early Aim Bot
+//            if (webcamCords[0] < -5)
+//                turretTurnSpeed = -1;
+//            else if (webcamCords[0] > 5)
+//                turretTurnSpeed = 1;
+//        }
+//    }catch (Exception e) {errors.add(e.toString());}
 
         drive.drive(strafe, forward,rotate);
-        drive.driveOuttake(gamepad2.left_stick_y);
-        drive.driveIntake(gamepad2.right_stick_y);
-        drive.driveContServo(turretTurnSpeed);
+        drive.setOuttakeVelocity((gamepad2.left_stick_y*100) + curTargetVelocity);
+        drive.driveIntake(gamepad2.right_stick_y + intakePow);
+        drive.driveContServo(1);
 
         telemetry.addLine( errors.toString() );
         errors.clear();

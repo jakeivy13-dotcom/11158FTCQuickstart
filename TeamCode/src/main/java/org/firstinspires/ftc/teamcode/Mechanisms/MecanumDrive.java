@@ -1,12 +1,13 @@
 
 package org.firstinspires.ftc.teamcode.Mechanisms;
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.gamepad2;
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
+
+import androidx.annotation.NonNull;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
@@ -15,13 +16,10 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.AngularVelocity;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
-import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
-
-import java.util.List;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 
 public class MecanumDrive {
@@ -35,12 +33,18 @@ public class MecanumDrive {
     public Servo servo;
 
     public CRServo turretServo;
-
-
+    private VoltageSensor voltScanner;
     ElapsedTime runtime = new ElapsedTime();
 
-    private double F = 16.9;
+    private double F = 17.3;
     private double P = 10.5;
+
+    public double highVelocity = 1450;
+    public double lowVelocity = 900;
+    public double intakePow = -.65;
+    public double intakePow2 = 0;
+    public double intakeTime = .26;
+    public  double n = 0;
 
 
 
@@ -49,6 +53,7 @@ public class MecanumDrive {
     AprilTagWebcam webcam = new AprilTagWebcam();
 
     public void init(HardwareMap hwMap, Telemetry t){
+        voltScanner = hwMap.get(VoltageSensor.class, "Control Hub");
 
         //Connected to Port 3
         frontLeftMotor = hwMap.get(DcMotor.class,"FLmotor");
@@ -65,12 +70,13 @@ public class MecanumDrive {
 
         servo = hwMap.get(Servo.class,"servo");
 
-        turretServo = hwMap.get(CRServo.class,"turretservo");
+        turretServo = hwMap.get(CRServo.class,"turretServo");
 
         frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
         backLeftMotor.setDirection(DcMotor.Direction.REVERSE);
         backRightMotor.setDirection(DcMotor.Direction.REVERSE);
         frontRightMotor.setDirection(DcMotor.Direction.FORWARD);
+        outtakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
 
         frontLeftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -147,6 +153,9 @@ public class MecanumDrive {
     public void driveOuttake(double power){
         outtakeMotor.setPower(power);
         }
+    public void setOuttakeVelocity(double vol){
+        outtakeMotor.setVelocity(vol);
+    }
     public void driveIntake(double power){
             intakeMotor.setPower(power);
         }
@@ -192,10 +201,13 @@ public class MecanumDrive {
 
     }
     public double getServoPos(){ return servo.getPosition(); }
+    public double getVoltage(){
+        return voltScanner.getVoltage(); }
 
+
+    @NonNull
     public String toString(){
         try {
-            YawPitchRollAngles imuAngles = imu.getRobotYawPitchRollAngles();
             return String.format(
                     "=== MecanumDrive Status ===\n" +
                             "--- Drive Motors (Port | Pwr | Pos | Busy?) ---\n" +
@@ -207,8 +219,7 @@ public class MecanumDrive {
                             "Intake  (Port %d): Pwr=%.2f | Busy=%b \n" +
                             "Outtake (Port %d): Pwr=%.2f | Busy=%b            | Vol=%d \n" +
                             "Servo   (Port %d): Pos=%.2f |  \n" +
-                            "TServo  (Port %d): Pwr=%.2f |  \n" +
-                            "IMU     Yaw(Z-Axis)=%.2f    | Pitch(X-Axis)=%.2f | Roll(Y-Axis)=%.2f",
+                            "TServo  (Port %d): Pwr=%.2f |  \n",
                     frontLeftMotor.getPortNumber(), frontLeftMotor.getPower(), frontLeftMotor.getCurrentPosition(), frontLeftMotor.isBusy(),
                     backLeftMotor.getPortNumber(), backLeftMotor.getPower(), backLeftMotor.getCurrentPosition(), backLeftMotor.isBusy(),
                     frontRightMotor.getPortNumber(), frontRightMotor.getPower(), frontRightMotor.getCurrentPosition(), frontRightMotor.isBusy(),
@@ -216,8 +227,7 @@ public class MecanumDrive {
                     intakeMotor.getPortNumber(), intakeMotor.getPower(), intakeMotor.isBusy(),
                     outtakeMotor.getPortNumber(), outtakeMotor.getPower(), outtakeMotor.isBusy(),  outtakeMotor.getVelocity(),
                     servo.getPortNumber(), servo.getPosition(),
-                    turretServo.getPortNumber(), turretServo.getPower(),
-                    imuAngles.getYaw(), imuAngles.getPitch(), imuAngles.getRoll()
+                    turretServo.getPortNumber(), turretServo.getPower()
             );
         } catch (Exception e) {
             return String.format("Error: %S", e );
