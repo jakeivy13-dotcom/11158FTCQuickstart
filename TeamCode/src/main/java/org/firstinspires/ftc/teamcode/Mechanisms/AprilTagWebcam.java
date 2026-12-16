@@ -91,7 +91,23 @@ public class AprilTagWebcam {
         }
         return null;
     }
-
+    public double[] getAprilTagCords(int id){
+        AprilTagSingleDetection detection = getTagBySpecific(id);
+        if (detection == null)
+            return null;
+        return new double[]{detection.ftcPose.x, detection.ftcPose.y, detection.ftcPose.z};
+    }
+    public double[] getAprilTagCords(){
+        AprilTagDetection bestTag = selectBestTarget();
+        if (bestTag == null)
+            return null;
+        if (bestTag instanceof AprilTagSingleDetection){
+            AprilTagSingleDetection singleID = (AprilTagSingleDetection) bestTag;
+            return new double[]{singleID.ftcPose.x, singleID.ftcPose.y, singleID.ftcPose.z};
+        }
+        AprilTagClusterDetection clusterID = (AprilTagClusterDetection) bestTag;
+        return new double[] {clusterID.ftcPose.x, clusterID.ftcPose.y, clusterID.ftcPose.z};
+    }
     public AprilTagDetection selectBestTarget() {
         AprilTagClusterDetection bestCluster = null;
         AprilTagSingleDetection bestSingle = null;
@@ -100,7 +116,7 @@ public class AprilTagWebcam {
             if (detection.ftcPose == null) {
                 continue;
             }
-            if (Math.abs(detection.ftcPose.roll) > MAX_ROLL_DEG) {
+            if (Math.abs(detection.ftcPose.roll) > MAX_ROLL_DEG) { // Max roll is for rotated April Tags
                 continue;
             }
 
@@ -118,7 +134,6 @@ public class AprilTagWebcam {
         }
         return bestCluster != null ? bestCluster : bestSingle;
     }
-
     public void stopVision() {
         if (visionPortal != null) {
             visionPortal.close();

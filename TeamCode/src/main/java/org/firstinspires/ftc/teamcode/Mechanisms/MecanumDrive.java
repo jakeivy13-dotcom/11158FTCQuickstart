@@ -40,19 +40,13 @@ public class MecanumDrive {
     private double P = 10.5;
 
     public double highVelocity = 1450;
-    public double lowVelocity = 900;
-    public double intakePow = -.65;
-    public double intakePow2 = 0;
-    public double intakeTime = .26;
-    public  double n = 0;
-
 
 
 
     PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, .01, 0, F);
     AprilTagWebcam webcam = new AprilTagWebcam();
 
-    public void init(HardwareMap hwMap, Telemetry t){
+    public void init(HardwareMap hwMap, Telemetry telemetry){
         voltScanner = hwMap.get(VoltageSensor.class, "Control Hub");
 
         //Connected to Port 3
@@ -88,7 +82,7 @@ public class MecanumDrive {
 
         outtakeMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
 
-        webcam.init(hwMap, t);
+        webcam.init(hwMap, telemetry);
 
         imu = hwMap.get(IMU.class,"Imu");
 
@@ -96,7 +90,7 @@ public class MecanumDrive {
                 RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD,
                 RevHubOrientationOnRobot.UsbFacingDirection.RIGHT);
 
-        imu.initialize(new IMU.Parameters(RevOrientation ));
+        imu.initialize(new IMU.Parameters(RevOrientation));
 
 
 
@@ -115,13 +109,13 @@ public class MecanumDrive {
 
     public void drive(double forward, double strafe, double rotate){
 
+        double maxPower = 1;
+        double maxSpeed = 1;
+
         double frontLeftPower = forward + strafe - rotate;
         double backLeftPower = forward - strafe + rotate;
         double frontRightPower = forward - strafe - rotate;
         double backRightPower = forward + strafe + rotate;
-
-        double maxPower = 1;
-        double maxSpeed = 1;
 
         maxPower = Math.max(maxPower, Math.abs(frontLeftPower));
         maxPower = Math.max(maxPower, Math.abs(backLeftPower));
@@ -156,15 +150,15 @@ public class MecanumDrive {
     public void setOuttakeVelocity(double vol){
         outtakeMotor.setVelocity(vol);
     }
+    public void driveContServo(double power){
+        turretServo.setPower(power);
+    }
     public void driveIntake(double power){
             intakeMotor.setPower(power);
         }
     public void setPosServo(double position){
         servo.setPosition(position);
         }
-    public void driveContServo(double power){
-        turretServo.setPower(power);
-    }
     public YawPitchRollAngles getYawPitchRollAngles(){
         return imu.getRobotYawPitchRollAngles();
     }
@@ -181,56 +175,38 @@ public class MecanumDrive {
         }
     }
     /// Returns XYZ in a double array
-    public double[] getAprilTagCords(int id){
-        AprilTagSingleDetection CurrId = webcam.getTagBySpecific(id);
-        if (CurrId == null)
-            return null;
-        return new double[]{CurrId.ftcPose.x, CurrId.ftcPose.y, CurrId.ftcPose.z};
-    }
-    public double[] getAprilTagCords(){
-        AprilTagDetection CurrId = webcam.selectBestTarget();
-        if (CurrId == null)
-            return null;
-        return new double[]{CurrId.ftcPose.x, CurrId.ftcPose.y, CurrId.ftcPose.z};
-    }
-
-    public AprilTagSingleDetection getBestIDFromView(){
-        webcam.update();
-        AprilTagSingleDetection detection = (AprilTagSingleDetection) webcam.selectBestTarget();
-        return detection;
-
-    }
+    public double[] getAprilTagCords(){return webcam.getAprilTagCords();}
+    public double[] getAprilTagCords(int id){return webcam.getAprilTagCords(id);}
     public double getServoPos(){ return servo.getPosition(); }
-    public double getVoltage(){
-        return voltScanner.getVoltage(); }
+    public double getVoltage(){return voltScanner.getVoltage(); }
 
 
     @NonNull
     public String toString(){
         try {
             return String.format(
-                    "=== MecanumDrive Status ===\n" +
-                            "--- Drive Motors (Port | Pwr | Pos | Busy?) ---\n" +
-                            "FL (Port %d): Pwr=%.2f | Pos=%d | Busy=%b \n" +
-                            "BL (Port %d): Pwr=%.2f | Pos=%d | Busy=%b \n" +
-                            "FR (Port %d): Pwr=%.2f | Pos=%d | Busy=%b \n" +
-                            "BR (Port %d): Pwr=%.2f | Pos=%d | Busy=%b \n" +
-                            "--- Other Motors and Servos ---\n" +
-                            "Intake  (Port %d): Pwr=%.2f | Busy=%b \n" +
-                            "Outtake (Port %d): Pwr=%.2f | Busy=%b            | Vol=%d \n" +
-                            "Servo   (Port %d): Pos=%.2f |  \n" +
-                            "TServo  (Port %d): Pwr=%.2f |  \n",
+                    "____MecanumDrive Status____\n" +
+                            "----Drive Motors (Port | Pwr | Pos | Busy)----\n" +
+                            "  FL: Port %d | Pwr %.2f | Pos %d | Busy %b\n" +
+                            "  BL: Port %d | Pwr %.2f | Pos %d | Busy %b\n" +
+                            "  FR: Port %d | Pwr %.2f | Pos %d | Busy %b\n" +
+                            "  BR: Port %d | Pwr %.2f | Pos %d | Busy %b\n" +
+                            "----Other Motors and Servos----\n" +
+                            "  Intake:  Port %d | Pwr %.2f | Busy %b\n" +
+                            "  Outtake: Port %d | Pwr %.2f | Busy %b | Vel %.2f\n" +
+                            "  Servo:   Port %d | Pos %.2f\n" +
+                            "  TServo:  Port %d | Pwr %.2f\n",
                     frontLeftMotor.getPortNumber(), frontLeftMotor.getPower(), frontLeftMotor.getCurrentPosition(), frontLeftMotor.isBusy(),
                     backLeftMotor.getPortNumber(), backLeftMotor.getPower(), backLeftMotor.getCurrentPosition(), backLeftMotor.isBusy(),
                     frontRightMotor.getPortNumber(), frontRightMotor.getPower(), frontRightMotor.getCurrentPosition(), frontRightMotor.isBusy(),
                     backRightMotor.getPortNumber(), backRightMotor.getPower(), backRightMotor.getCurrentPosition(), backRightMotor.isBusy(),
                     intakeMotor.getPortNumber(), intakeMotor.getPower(), intakeMotor.isBusy(),
-                    outtakeMotor.getPortNumber(), outtakeMotor.getPower(), outtakeMotor.isBusy(),  outtakeMotor.getVelocity(),
+                    outtakeMotor.getPortNumber(), outtakeMotor.getPower(), outtakeMotor.isBusy(), outtakeMotor.getVelocity(),
                     servo.getPortNumber(), servo.getPosition(),
                     turretServo.getPortNumber(), turretServo.getPower()
             );
         } catch (Exception e) {
-            return String.format("Error: %S", e );
+            return String.format("Error: %S\n", e );
         }
     }
 }
