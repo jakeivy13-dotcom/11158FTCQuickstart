@@ -38,13 +38,11 @@ public class MecanumFieldOrientedOpMode extends OpMode {
 
     @Override
     public void loop() {
+        telemetry.clearAll();
 
         rotate = (gamepad1.right_bumper ? 0:1) + (gamepad1.left_bumper ? 0:-1);
-
         turretTurnSpeed = (gamepad2.dpad_up ? 0:1) + (gamepad2.dpad_down ? 0:-1);
-
         forward = (-gamepad1.left_stick_y);
-
         strafe = (gamepad1.right_stick_x);
 
 
@@ -72,30 +70,30 @@ public class MecanumFieldOrientedOpMode extends OpMode {
                 isCurTargetVelocityHigh = true;
             }
         }
-    telemetry.clearAll();
 
-//    try {
-//        drive.updateWebcam();
-//        drive.displayWebcamDetectionTelemetry();
-//        webcamCords = drive.getAprilTagCords();
-//        if (webcamCords != null) {
-//            //Early Aim Bot
-//            if (webcamCords[0] < -5)
-//                turretTurnSpeed = -1;
-//            else if (webcamCords[0] > 5)
-//                turretTurnSpeed = 1;
-//        }
-//    }catch (Exception e) {errors.add(e.toString());}
+    try {
+        drive.updateWebcam();
+        drive.displayWebcamDetectionTelemetry();
+        webcamCords = drive.getAprilTagCords();
+        if (webcamCords != null) {
+            //Early Aim Bot
+            if (webcamCords[0] < -2)
+                turretTurnSpeed = -1;
+            else if (webcamCords[0] > 2)
+                turretTurnSpeed = 1;
+        }
+    }catch (Exception e) {errors.add(e.toString());}
 
         drive.drive(strafe, forward,rotate);
         drive.setOuttakeVelocity((gamepad2.left_stick_y*100) + curTargetVelocity);
         drive.driveIntake(gamepad2.right_stick_y + intakePow);
-        drive.driveContServo(1);
+        drive.driveContServo(turretTurnSpeed);
 
-        telemetry.addLine( errors.toString() );
-        errors.clear();
+        telemetry.addData("AprilTag Cords", webcamCords);
         telemetry.addLine( drive.toString() );
+        telemetry.addLine( errors.toString() );
         telemetry.update();
+        errors.clear();
 
 
 
