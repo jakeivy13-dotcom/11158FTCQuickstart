@@ -126,11 +126,9 @@ public class MecanumDrive {
         backLeftMotor.setPower(maxSpeed * (backLeftPower/maxPower));
         frontRightMotor.setPower(maxSpeed * (frontRightPower/maxPower));
         backRightMotor.setPower(maxSpeed * (backRightPower/maxPower));
-
     }
 
     public void driveFieldRelative(double forward, double strafe, double rotate){
-
         double theta = Math.atan2(forward,strafe);
         double r = Math.hypot(forward,strafe);
 
@@ -144,31 +142,12 @@ public class MecanumDrive {
 
     }
 
-    public void driveOuttake(double power){
-        outtakeMotor.setPower(power);
-        }
-    public void setOuttakeVelocity(double vol){
-        outtakeMotor.setVelocity(vol);
-    }
-    public void driveContServo(double power){
-        turretServo.setPower(power);
-    }
-    public void driveIntake(double power){
-            intakeMotor.setPower(power);
-        }
-    public void setPosServo(double position){
-        servo.setPosition(position);
-        }
-    public YawPitchRollAngles getYawPitchRollAngles(){
-        return imu.getRobotYawPitchRollAngles();
-    }
-    /// Turing left is an increse in Heading | Double getHeading()
-    public double getHeading(){
-        return imu.getRobotYawPitchRollAngles().getYaw();
-    }
-    public void updateWebcam(){
-        webcam.update();
-    }
+    public void driveOuttake(double power){outtakeMotor.setPower(power);}
+    public void setOuttakeVelocity(double vol){outtakeMotor.setVelocity(vol);}
+    public void driveContServo(double power){turretServo.setPower(power);}
+    public void driveIntake(double power){intakeMotor.setPower(power);}
+    public void setPosServo(double position){servo.setPosition(position);}
+    public void updateWebcam(){webcam.update();}
     public void displayWebcamDetectionTelemetry() {
         for (AprilTagDetection aprilTagDetection: webcam.getDetectedTags()){
             webcam.displayDetectionTelemetry(aprilTagDetection);
@@ -179,6 +158,9 @@ public class MecanumDrive {
     public double[] getAprilTagCords(int id){return webcam.getAprilTagCords(id);}
     public double getServoPos(){ return servo.getPosition(); }
     public double getVoltage(){return voltScanner.getVoltage(); }
+    public YawPitchRollAngles getYawPitchRollAngles(){return imu.getRobotYawPitchRollAngles();}
+    /// Turing left is an increse in Heading | Double getHeading()
+    public double getHeading(){return imu.getRobotYawPitchRollAngles().getYaw();}
 
 
     @NonNull
